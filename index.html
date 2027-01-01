@@ -553,6 +553,35 @@ button:active { transform: scale(0.98); }
 .month-bar { width: 100%; max-width: 24px; border-radius: 6px 6px 3px 3px; background: var(--accent); min-height: 4px; opacity: 0.25; }
 .month-bar.has { opacity: 1; }
 .month-lbl { font-size: 11px; color: var(--ink-muted); }
+
+/* Yearly Stacked Book-Cover Bar Chart */
+.yc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 10px; }
+.yc-nav-btn { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-size: 20px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; }
+.yc-nav-btn:active { transform: scale(0.95); }
+.yc-year-wrap { text-align: center; }
+.yc-year { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.yc-year-sub { font-size: 12px; color: var(--ink-muted); margin-top: 3px; }
+.yc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.yc-grid { display: grid; grid-template-columns: repeat(12, minmax(22px, 1fr)); gap: 4px; align-items: end; min-height: 170px; padding: 8px 2px 6px; border-bottom: 1.5px solid var(--ink-muted); }
+.yc-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; }
+.yc-count { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.2; min-height: 16px; }
+.yc-stack { display: flex; flex-direction: column-reverse; align-items: center; width: 100%; gap: 0; }
+.yc-cover-btn { width: 100%; max-width: 34px; padding: 0; border: none; background: transparent; cursor: pointer; display: block; line-height: 0; border-radius: 1.5px; overflow: hidden; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.08); }
+.yc-cover-btn.selected { box-shadow: 0 0 0 2px var(--accent); position: relative; z-index: 2; }
+.yc-cover-img { width: 100%; aspect-ratio: 3 / 4.25; object-fit: cover; display: block; }
+.yc-cover-fallback { width: 100%; aspect-ratio: 3 / 4.25; display: flex; align-items: center; justify-content: center; padding: 1px; font-size: 7px; font-weight: 700; color: #fff; text-align: center; line-height: 1.1; overflow: hidden; word-break: break-all; }
+.yc-axis { display: grid; grid-template-columns: repeat(12, minmax(22px, 1fr)); gap: 4px; padding: 7px 2px 0; }
+.yc-axis-lbl { text-align: center; font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+.yc-preview { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-alt, rgba(0,0,0,0.03)); border: 1px solid var(--line); cursor: pointer; }
+.yc-preview.hidden { display: none; }
+.yc-preview-img { width: 52px; aspect-ratio: 3 / 4.25; object-fit: cover; border-radius: 4px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+.yc-preview-fallback { width: 52px; aspect-ratio: 3 / 4.25; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 4px; font-size: 10px; font-weight: 700; color: #fff; text-align: center; }
+.yc-preview-body { flex: 1; min-width: 0; }
+.yc-preview-title { font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yc-preview-meta { font-size: 13px; color: var(--ink-muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yc-preview-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; gap: 8px; }
+.yc-preview-rating { font-size: 13px; font-weight: 700; color: #c78d1c; }
+.yc-preview-badge { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
 .dist-list { display: flex; flex-direction: column; gap: 10px; }
 .dist-row { display: grid; grid-template-columns: 96px 1fr 48px; align-items: center; gap: 10px; font-size: 14px; }
 .dist-label { font-weight: 600; }
@@ -889,6 +918,22 @@ button:active { transform: scale(0.98); }
   <main id="viewStats" class="hidden">
     <div class="stats-grid">
       <section class="panel span2">
+        <div class="yc-head">
+          <button type="button" class="yc-nav-btn" id="statsYearPrev" aria-label="이전 연도">‹</button>
+          <div class="yc-year-wrap">
+            <div class="yc-year" id="statsYearTitle">2026</div>
+            <div class="yc-year-sub" id="statsYearSub">총 0권 완독</div>
+          </div>
+          <button type="button" class="yc-nav-btn" id="statsYearNext" aria-label="다음 연도">›</button>
+        </div>
+        <div class="yc-scroll">
+          <div class="yc-grid" id="yearCoverGrid"></div>
+          <div class="yc-axis" id="yearCoverAxis"></div>
+        </div>
+        <div class="yc-preview hidden" id="yearCoverPreview" role="button" tabindex="0"></div>
+      </section>
+
+      <section class="panel span2">
         <h2 class="panel-title">
           <span>책탑 높이 (완독 기준)</span>
           <span style="font-size:13px;color:var(--ink-muted);font-weight:500;">100쪽 ≈ 0.8cm 추정</span>
@@ -900,14 +945,6 @@ button:active { transform: scale(0.98); }
             <div class="tower-sub" id="towerSub">완독 0권 · 총 0쪽 · 독서 시간 0분</div>
           </div>
         </div>
-      </section>
-
-      <section class="panel span2">
-        <h2 class="panel-title">
-          <span id="statsYearTitle">2026년 월별 완독</span>
-          <button type="button" class="quick-btn" id="statsYearToggle">연도 변경</button>
-        </h2>
-        <div class="month-bars" id="monthBars"></div>
       </section>
 
       <section class="panel">
@@ -1600,22 +1637,81 @@ button:active { transform: scale(0.98); }
     ).join('') || `<span style="font-size:12px;color:var(--ink-muted);">책탑 대기 중</span>`;
 
     const yr = state.statsYear;
-    document.getElementById('statsYearTitle').textContent = `${yr}년 월별 완독`;
-    const counts = new Array(12).fill(0);
+    const months = Array.from({ length: 12 }, () => []);
     finished.forEach(b => {
       if ((b.finishDate || '').startsWith(yr)) {
         const mo = parseInt(b.finishDate.slice(5, 7), 10);
-        if (mo >= 1 && mo <= 12) counts[mo - 1]++;
+        if (mo >= 1 && mo <= 12) months[mo - 1].push(b);
       }
     });
-    const maxV = Math.max(1, ...counts);
-    document.getElementById('monthBars').innerHTML = counts.map((c, i) => `
-      <div class="month-col">
-        <div class="month-val">${c > 0 ? c : ''}</div>
-        <div class="month-bar ${c > 0 ? 'has' : ''}" style="height:${c > 0 ? Math.max(14, Math.round((c / maxV) * 86)) : 4}%;"></div>
-        <div class="month-lbl">${i + 1}</div>
-      </div>
-    `).join('');
+    months.forEach(arr => arr.sort((a, b) => (a.finishDate || '').localeCompare(b.finishDate || '')));
+    const yearBooks = months.flat();
+    document.getElementById('statsYearTitle').textContent = yr;
+    document.getElementById('statsYearSub').textContent = `완독 ${yearBooks.length}권`;
+
+    if (yearBooks.length > 0 && !yearBooks.some(b => b.id === state.selectedCoverBookId)) {
+      state.selectedCoverBookId = yearBooks[yearBooks.length - 1].id;
+    } else if (yearBooks.length === 0) {
+      state.selectedCoverBookId = null;
+    }
+
+    const gridEl = document.getElementById('yearCoverGrid');
+    gridEl.innerHTML = months.map(arr => {
+      const c = arr.length;
+      const stackHtml = arr.map(b => {
+        const src = coverSrcOf(b);
+        const sel = b.id === state.selectedCoverBookId ? 'selected' : '';
+        const inner = src
+          ? `<img class="yc-cover-img" src="${escHtml(src)}" alt="${escHtml(b.title)}" loading="lazy">`
+          : `<div class="yc-cover-fallback" style="background:${colorHex(b.color)};">${escHtml((b.title || '').slice(0, 6))}</div>`;
+        return `<button type="button" class="yc-cover-btn ${sel}" data-yc-book="${escHtml(b.id)}" title="${escHtml(b.title)}">${inner}</button>`;
+      }).join('');
+      return `
+        <div class="yc-col">
+          <div class="yc-count">${c > 0 ? c : ''}</div>
+          <div class="yc-stack">${stackHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('yearCoverAxis').innerHTML = Array.from({ length: 12 }, (_, i) =>
+      `<div class="yc-axis-lbl">${i + 1}</div>`
+    ).join('');
+
+    gridEl.querySelectorAll('[data-yc-book]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedCoverBookId = btn.dataset.ycBook;
+        renderStats();
+      });
+    });
+
+    const previewEl = document.getElementById('yearCoverPreview');
+    const picked = yearBooks.find(b => b.id === state.selectedCoverBookId);
+    if (picked) {
+      const src = coverSrcOf(picked);
+      const r = Number(picked.rating) || 0;
+      const stars = r > 0 ? '★'.repeat(Math.round(r)) + '☆'.repeat(Math.max(0, 5 - Math.round(r))) + ` ${r.toFixed(1)}` : '별점 없음';
+      const metaParts = [picked.author, picked.finishDate].filter(Boolean);
+      previewEl.classList.remove('hidden');
+      previewEl.innerHTML = `
+        ${src
+          ? `<img class="yc-preview-img" src="${escHtml(src)}" alt="${escHtml(picked.title)}">`
+          : `<div class="yc-preview-fallback" style="background:${colorHex(picked.color)};">${escHtml((picked.title || '').slice(0, 10))}</div>`}
+        <div class="yc-preview-body">
+          <div class="yc-preview-title">${escHtml(picked.title)}</div>
+          <div class="yc-preview-meta">${escHtml(metaParts.join(' · ') || '기록됨')}</div>
+          <div class="yc-preview-bottom">
+            <span class="yc-preview-rating">${stars}</span>
+            <span class="yc-preview-badge">✓ 완독</span>
+          </div>
+        </div>
+      `;
+      previewEl.onclick = () => openBookModal(picked.id);
+    } else {
+      previewEl.classList.add('hidden');
+      previewEl.innerHTML = '';
+      previewEl.onclick = null;
+    }
 
     const tot = Math.max(1, state.books.length);
     document.getElementById('statusDist').innerHTML =
@@ -2078,8 +2174,14 @@ button:active { transform: scale(0.98); }
   document.getElementById('gYear').addEventListener('change', (e) => document.getElementById('gTarget').value = String(getGoal(e.target.value)));
   document.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click', () => document.getElementById('gTarget').value = b.dataset.goal));
 
-  document.getElementById('statsYearToggle').addEventListener('click', () => {
-    const yrs = availableYears(); state.statsYear = yrs[(yrs.indexOf(state.statsYear) + 1) % yrs.length];
+  document.getElementById('statsYearPrev').addEventListener('click', () => {
+    state.statsYear = String((parseInt(state.statsYear, 10) || 2026) - 1);
+    sessionStorage.setItem('reading:statsYear', state.statsYear);
+    renderHero(); renderStats();
+  });
+  document.getElementById('statsYearNext').addEventListener('click', () => {
+    state.statsYear = String((parseInt(state.statsYear, 10) || 2026) + 1);
+    sessionStorage.setItem('reading:statsYear', state.statsYear);
     renderHero(); renderStats();
   });
 
@@ -2100,6 +2202,12 @@ button:active { transform: scale(0.98); }
     localStorage.setItem('seed:2026_v1', '1');
   })();
   loadAllFromStorage();
+  if (!sessionStorage.getItem('reading:statsYear')) {
+    const yrsWithBooks = state.books.filter(b => b.status === 'finished' && (b.finishDate || '').length >= 4).map(b => b.finishDate.slice(0, 4)).sort();
+    if (yrsWithBooks.length > 0 && !yrsWithBooks.includes(state.statsYear)) {
+      state.statsYear = yrsWithBooks[yrsWithBooks.length - 1];
+    }
+  }
   renderAll();
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
